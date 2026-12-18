@@ -1,11 +1,16 @@
 -- flash.nvim -- jump anywhere on screen in about two keystrokes.
 --
--- Press `s`, type the two characters you want to land on, then press the label
--- that appears next to the match. Also upgrades `f`/`t`/`F`/`T` so they keep
--- working past the current line, and makes `/` searches labelled.
+-- `<Leader>j` starts a jump: type the two characters you want to land on, then
+-- press the label next to the match. `<Leader>J` selects a syntax node the same
+-- way, and `f`/`t`/`F`/`T` keep their label enhancement for repeated matches.
 --
--- `s` is free here: AstroNvim binds nothing to it, and mini.surround is moved to
--- the `gs` prefix (see mini_modules.lua) specifically so flash can own `s`.
+-- `s`/`S` are deliberately *not* mapped here. Flash used to own `s` (normal and
+-- operator mode), which shadowed Vim's native `s` = delete the character under
+-- the cursor and enter insert mode. Native `s`, `S`, `cc` and every other
+-- standard binding now behave exactly as stock Neovim.
+--
+-- Flash in operator-pending mode still works through the same prefix, e.g.
+-- `d<Leader>j` + two chars + label deletes up to the jump target.
 
 ---@type LazySpec
 return {
@@ -22,15 +27,19 @@ return {
       },
     },
   },
-  -- Visual-mode note: `s` in visual mode natively deletes the selection and
-  -- enters insert (same as `c`). Flash used to hijack it, so visual flash jump
-  -- now lives on `S` and visual treesitter select on `gS`. Nothing is lost:
-  -- native visual `S` (change lines) is identical to `C`, which still works.
   keys = {
-    { "s", mode = { "n", "o" }, function() require("flash").jump() end, desc = "Flash jump" },
-    { "S", mode = { "n", "o" }, function() require("flash").treesitter() end, desc = "Flash treesitter select" },
-    { "S", mode = "x", function() require("flash").jump() end, desc = "Flash jump" },
-    { "gS", mode = { "n", "o", "x" }, function() require("flash").treesitter() end, desc = "Flash treesitter select" },
+    {
+      "<Leader>j",
+      mode = { "n", "x", "o" },
+      function() require("flash").jump() end,
+      desc = "Flash jump",
+    },
+    {
+      "<Leader>J",
+      mode = { "n", "x", "o" },
+      function() require("flash").treesitter() end,
+      desc = "Flash treesitter select",
+    },
     { "r", mode = "o", function() require("flash").remote() end, desc = "Remote flash" },
     { "R", mode = { "o", "x" }, function() require("flash").treesitter_search() end, desc = "Treesitter search" },
     { "<C-s>", mode = "c", function() require("flash").toggle() end, desc = "Toggle flash search" },

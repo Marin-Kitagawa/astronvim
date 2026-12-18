@@ -223,8 +223,7 @@ nvim --headless -c "lua dofile('$tmp/qcheck.lua')" -c "qa!"
 Expect `broken query files: 0`.
 
 > When writing headless checks, run work via `-c "lua ..." -c "qa!"` at startup rather
-> than `vim.defer_fn`. `copilot.vim` spawns `npx @github/copilot-language-server`, which
-> keeps a long-lived headless Neovim alive indefinitely.
+> than `vim.defer_fn`. Deferred work can keep a headless Neovim alive indefinitely.
 
 ---
 
@@ -240,7 +239,7 @@ Expect `broken query files: 0`.
 | A language named `parser` appears as installed | A `.lib` left in `site/parser` | Delete `site\parser\*.lib` |
 | `attempt to call method 'type'/'range' (a nil value)` in a treesitter path | A plugin using the pre-0.12 query API — i.e. something is pinned to an old version again | Check what `lazy-lock.json` moved to; see the background section |
 | Plugins did not actually update | Only ran `:Lazy update` once with pinned plugins | Run it a second time |
-| Headless `nvim` never exits | copilot's language server | Use `-c "..." -c "qa!"`, not `vim.defer_fn` |
+| Headless `nvim` never exits | Deferred work / a long-running plugin process keeps the event loop busy | Use `-c "..." -c "qa!"`, not `vim.defer_fn` |
 
 ---
 

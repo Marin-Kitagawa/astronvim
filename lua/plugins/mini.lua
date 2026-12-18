@@ -1,12 +1,17 @@
--- mini.nvim was already installed here but no modules were being set up, so it
--- was sitting on disk doing nothing. These three cost no extra download.
+-- mini.nvim bundles a collection of small, focused modules. Everything below
+-- comes with the single mini.nvim download -- no extra plugins to install.
 --
--- surround  -- add/change/delete quotes, brackets and tags around text
--- ai        -- smarter `a`/`i` text objects (function, argument, block)
--- animate   -- animated window open/close/resize and cursor movement
+-- surround   -- add/change/delete quotes, brackets and tags around text
+-- ai         -- smarter `a`/`i` text objects (function, argument, block)
+-- animate    -- animated window open/close/resize and cursor movement
+-- hipatterns -- highlight hex colours plus TODO/FIXME/HACK/NOTE words
+-- splitjoin  -- toggle a call/table/argument list between one line and many
+-- move       -- move lines and visual selections with <M-h/j/k/l>
+-- align      -- align text on a character with <Leader>a (preview: <Leader>A)
 --
--- Surround is on the `gs` prefix, not the usual `s`, so that flash.nvim can own
--- `s` for jumping. `gsa` = add, `gsd` = delete, `gsr` = replace.
+-- Surround is on the `gs` prefix: `gsa` = add, `gsd` = delete, `gsr` = replace.
+-- mini.splitjoin takes `gS`, which is free now that flash lives on `<Leader>j`.
+-- Native `s`/`S` are left alone (see flash.lua).
 
 ---@type LazySpec
 return {
@@ -57,6 +62,35 @@ return {
       resize = { timing = animate.gen_timing.linear { duration = 100, unit = "total" } },
       open = { timing = animate.gen_timing.linear { duration = 120, unit = "total" } },
       close = { timing = animate.gen_timing.linear { duration = 120, unit = "total" } },
+    }
+
+    -- Colour swatches for #rrggbb / #rgb, and loud keywords. The highlight groups
+    -- are provided by mini.hipatterns itself (linked to the Diagnostic colours).
+    local hipatterns = require "mini.hipatterns"
+    hipatterns.setup {
+      highlighters = {
+        hex_color = hipatterns.gen_highlighter.hex_color(),
+        fixme = { pattern = "%f[%w]()FIXME()%f[%W]", group = "MiniHipatternsFixme" },
+        hack = { pattern = "%f[%w]()HACK()%f[%W]", group = "MiniHipatternsHack" },
+        todo = { pattern = "%f[%w]()TODO()%f[%W]", group = "MiniHipatternsTodo" },
+        note = { pattern = "%f[%w]()NOTE()%f[%W]", group = "MiniHipatternsNote" },
+      },
+    }
+
+    -- `gS` splits a one-line call/table into multiple lines, or joins it back.
+    require("mini.splitjoin").setup {
+      mappings = { toggle = "gS" },
+    }
+
+    -- <M-h/j/k/l> moves the current line (or every selected line) around;
+    -- <M-Left/Right/Down/Up> does the same in visual mode. Alt, not Ctrl, so it
+    -- never fights smart-splits' <C-h/j/k/l>.
+    require("mini.move").setup()
+
+    -- <Leader>a + motion/textobject aligns on the next character, <Leader>A
+    -- previews the result before applying it. Kept off native `ga` (char info).
+    require("mini.align").setup {
+      mappings = { start = "<Leader>a", start_with_preview = "<Leader>A" },
     }
   end,
 }

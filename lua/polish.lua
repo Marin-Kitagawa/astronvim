@@ -1,8 +1,9 @@
-if true then return end -- WARN: REMOVE THIS LINE TO ACTIVATE THIS FILE
+-- Runs last in the setup process. Plain Lua for anything that does not belong
+-- in a plugin spec: small option tweaks and custom filetypes.
 
--- This will run last in the setup process and is a good place to configure
--- things like custom filetypes. This just pure lua so anything that doesn't
--- fit in the normal config locations above can go here
+-- Keep a little context visible around the cursor when scrolling or jumping.
+vim.opt.scrolloff = 8
+vim.opt.sidescrolloff = 8
 
 -- Set up custom filetypes
 vim.filetype.add {

@@ -157,7 +157,7 @@ return {
         bottom_search        = false,
         command_palette      = false,
         long_message_to_split = false,
-        inc_rename           = false,
+        inc_rename           = true, -- render inc-rename's :IncRename input in the cmdline popup
         lsp_doc_border       = false,
       },
 

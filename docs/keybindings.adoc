@@ -1,7 +1,7 @@
 = Keybindings
 
 Complete keybinding reference for this configuration, generated from the live mapping table
-(`nvim_get_keymap`) and curated by section. Last verified 2026-10-04.
+(`nvim_get_keymap`) and curated by section. Last verified 2026-12-18.
 
 toc::[]
 
@@ -78,31 +78,25 @@ toc::[]
 |Toggle foldcolumn
 |===
 
+[[_flash]]
 == Flash — jumping around
 
-`s` is deliberately *not* remapped in visual mode: there it keeps its native meaning
-(delete selection, enter insert — same as `c`).
+`s` and `S` are *not* remapped: they keep their native Vim meaning (`s` deletes the character
+under the cursor and enters insert; `S` changes the whole line). Flash lives on the `<Leader>j`
+prefix instead.
 
 [cols="3,2,4"]
 |===
 |Keys |Mode |Action
 
-|`s`
-|n, o
-|Flash jump — type two chars, then the label. In operator mode: `ds`, `ys`, `cs` style combos
-work, e.g. `c` + `s` + chars to change through a jump.
+|`<Space>j`
+|n, x, o
+|Flash jump — type two chars, then the label. In operator mode: `d<Space>j` + chars + label
+deletes through the jump target.
 
-|`S`
-|n, o
+|`<Space>J`
+|n, x, o
 |Flash treesitter select — pick a syntax node
-
-|`S`
-|x
-|Flash jump in visual mode (the visual-mode remap; native `s` delete is preserved)
-
-|`gS`
-|n, o, x
-|Flash treesitter select (works in visual too)
 
 |`r`
 |o
@@ -129,7 +123,7 @@ work, e.g. `c` + `s` + chars to change through a jump.
 
 == Completion (blink.cmp)
 
-blink.cmp owns `<Tab>` in insert and cmdline mode. Copilot never touches it.
+blink.cmp owns `<Tab>` in insert and cmdline mode.
 
 [cols="3,2,4"]
 |===
@@ -173,25 +167,6 @@ blink.cmp owns `<Tab>` in insert and cmdline mode. Copilot never touches it.
 These last two are the "chartoggle" mappings, reimplemented inline in `blink_cmp.lua` because
 blink.cmp removed its `blink.chartoggle` module.
 ====
-
-== Copilot
-
-[cols="3,2,4"]
-|===
-|Keys |Mode |Action
-
-|`<M-CR>`
-|i
-|Accept Copilot suggestion
-
-|`<M-]>` / `<M-[>`
-|i
-|Next / previous suggestion
-
-|`<M-\>`
-|i
-|Accept suggestion one line at a time
-|===
 
 == Files, buffers and windows
 
@@ -496,7 +471,7 @@ demand — `<Space>pm`).
 
 |`<Space>lr`
 |n
-|Rename symbol
+|Rename symbol (inc-rename: live preview while typing)
 
 |`<Space>lR`
 |n
@@ -529,6 +504,109 @@ Neovim 0.12 binds its own `gra` (code action), `grn` (rename), `grr`/`gri`/`grt`
 `gr` is bound to the references picker with `nowait`, those longer defaults are shadowed — use
 `<Leader>la`, `<Leader>lr`, `gI`, `gy` instead. They still exist if `gr` is ever unbound.
 ====
+
+== IntelliJ LSP (Java / Kotlin)
+
+`intellij-lsp.nvim` loads at startup and attaches to Java/Kotlin buffers in Maven, Gradle, Bazel
+or JPS projects. Its plugin-specific maps are namespaced under `<Space>I` (so they do not clash
+with grug-far `<Space>rr`, save `<Space>w`, close `<Space>c`, buffers `<Space>b`, toggleterm
+`<Space>tu` or AstroNvim's `<Space>d` DAP maps). Completion is provided by blink.cmp's `lsp`
+source; `grr` opens the live-preview reference list in those buffers. The first start asks for
+region, EULA and telemetry; use `:IntellijLspLicense` to activate the trial or a JetBrains account.
+
+[cols="3,2,4"]
+|===
+|Keys |Mode |Action
+
+|`grr`
+|n
+|References with live preview (buffer-local in Java/Kotlin; `gr` stays the snacks picker)
+
+|`gra`
+|n, x
+|IntelliJ intentions and quick fixes (variants / live templates handled in place)
+
+|`<CR>`
+|i
+|blink.cmp accepts the selected completion
+
+|`(` / `,`
+|i
+|Parameter popup for the call being typed
+
+|`<Space>Irr`
+|n
+|Run the `main` at the cursor
+
+|`<Space>Irl`
+|n
+|Run the code lens on the current line (Run / Debug / Run Test / Debug Test)
+
+|`<Space>Ird`
+|n
+|Debug the `main` at the cursor
+
+|`<Space>Irt` / `<Space>IrT`
+|n
+|Run the test at the cursor (method, else class) / rerun last test
+
+|`<Space>Idt`
+|n
+|Debug the test at the cursor
+
+|`<Space>Ib` / `<Space>IB`
+|n
+|Toggle breakpoint / conditional breakpoint on this line
+
+|`<Space>Idc` / `<Space>Idq`
+|n
+|Continue / stop the debug session
+
+|`<Space>Idn` / `<Space>Idi` / `<Space>Ido`
+|n
+|Step over / into / out
+
+|`<Space>Ide` / `<Space>Idw` / `<Space>Idv`
+|n
+|Evaluate expression at cursor / watch expression / open debug panel (frames, locals, watches)
+
+|`<Space>Its` / `<Space>Itu`
+|n
+|Type hierarchy: subtypes / supertypes of the class at the cursor
+
+|`<Space>Ici` / `<Space>Ico`
+|n
+|Call hierarchy: incoming / outgoing calls of the method at the cursor
+
+|`<Space>Iws`
+|n
+|Search workspace symbols (classes, methods, fields)
+|===
+
+Commands available in any buffer once the plugin is loaded:
+
+[cols="2,4"]
+|===
+|Command |Action
+
+|`:IntellijLspFormat` (also visual range)
+|Format buffer/range with IntelliJ's formatter
+
+|`:IntellijLspRename {path}`
+|Rename/move the current file, updating references first
+
+|`:IntellijLspOutput` (`:IntellijLspLog`)
+|Output panel: import log, program and test results
+
+|`:IntellijLspRestart` / `:IntellijLspClearCache`
+|Restart the server / delete the index and restart
+
+|`:IntellijLspLicense` / `:IntellijLspReload`
+|Licensing flow / re-apply configuration on the running server
+
+|`:IntellijGitStatus` / `:IntellijGitDiff` / `:IntellijGitLog` / `:IntellijGitBranches`
+|IntelliJ-style git status, diff, log and branch views (drive the `git` CLI)
+|===
 
 == Text objects and surround (mini.nvim)
 
@@ -590,6 +668,46 @@ Neovim 0.12 binds its own `gra` (code action), `grn` (rename), `grr`/`gri`/`grt`
 |suffix `l` / `n`
 |n
 |Previous / next surrounding, e.g. `gsdl` deletes the previous one
+|===
+
+=== mini.splitjoin — `gS`
+
+|===
+|Keys |Mode |Action
+
+|`gS`
+|n, x
+|Toggle the current call / table / argument list between one line and multiple lines
+|===
+
+=== mini.move, mini.align, mini.hipatterns
+
+|===
+|Keys |Mode |Action
+
+|`<M-j>` / `<M-k>`
+|n, x
+|Move the current line (normal) or selection (visual) down / up
+
+|`<M-h>` / `<M-l>`
+|n, x
+|Move the current line (normal) or selection (visual) left / right
+
+|`<M-Down>` / `<M-Up>` / `<M-Left>` / `<M-Right>`
+|n, x
+|Move by one line / one character
+
+|`<Space>a` + motion
+|n, x
+|Align the text on the next character, e.g. `<Space>a=` aligns on `=`
+
+|`<Space>A` + motion
+|n, x
+|Same as `<Space>a`, with a live preview before applying
+
+|_(automatic)_
+|n
+|Hex colours and TODO / FIXME / HACK / NOTE words are highlighted in place
 |===
 
 === Neovim 0.12 treesitter motions
@@ -668,6 +786,22 @@ Neovim 0.12 binds its own `gra` (code action), `grn` (rename), `grr`/`gri`/`grt`
 |`<Space>xq` / `<Space>xl`
 |n
 |Open quickfix / location list (quicker.nvim: editable, treesitter-highlighted)
+
+|`<Space>xx` / `<Space>xX`
+|n
+|Trouble: project diagnostics / buffer diagnostics
+
+|`<Space>xs`
+|n
+|Trouble: symbols outline
+
+|`<Space>xt`
+|n
+|Trouble: TODO/FIXME panel
+
+|`<Space>xL` / `<Space>xQ`
+|n
+|Trouble: LSP references/definitions / quickfix list
 |===
 
 == Debug adapter (DAP)
@@ -893,11 +1027,12 @@ Tags are scoped per git branch and persist across sessions.
 |===
 |Keys |Action
 
-|`s` |*Native* — delete selection, enter insert (flash is NOT bound here)
-|`S` |Flash jump
-|`gS` |Flash treesitter select
+|`s` |*Native* — delete selection, enter insert
+|`S` |*Native* — change the selected lines (same as `C`)
+|`<Space>j` |Flash jump
+|`<Space>J` |Flash treesitter select
 |`R` |Flash treesitter search
-|`C` |Change selection (delete + insert) — same as what native `s` does
+|`C` |Change selection (delete + insert)
 |`<Tab>` / `<S-Tab>` |Indent / unindent, keep selection
 |`<Space>/` |Toggle comment on selection
 |`<Space>r` |Search / replace selection (grug-far)
@@ -907,6 +1042,9 @@ Tags are scoped per git branch and persist across sessions.
 |`,`, `<C-;>` |Toggle `,` / `;` at end of every selected line
 |`<C-s>` |Force write
 |`gsa` |Surround selection (mini.surround)
+|`gS` |Split / join the selection (mini.splitjoin)
+|`<Space>a` / `<Space>A` |Align the selection on a character (with preview)
+|`<M-h/j/k/l>` |Move the selection around (mini.move)
 |===
 
 == Insert mode reference
@@ -918,9 +1056,6 @@ Tags are scoped per git branch and persist across sessions.
 |`<Tab>` / `<S-Tab>` |blink.cmp: select item / jump snippet placeholder
 |`<C-space>` |Show completion
 |`<CR>` |Accept completion
-|`<M-CR>` |Accept Copilot suggestion
-|`<M-]>` / `<M-[>` |Copilot next / previous
-|`<M-\>` |Copilot accept line
 |===
 
 == Cmdline
@@ -939,9 +1074,11 @@ Tags are scoped per git branch and persist across sessions.
 Every binding above comes from one of:
 
 * `lua/plugins/snacks.lua` — pickers, explorer, toggles, zen/zoom, terminal
-* `lua/plugins/flash.lua` — jump keys
+* `lua/plugins/flash.lua` — jump keys (`<Space>j`, `<Space>J`, `r`, `R`)
+* `lua/plugins/mini.lua` — splitjoin (`gS`), move, align (`<Space>a`)
 * `lua/plugins/blink_cmp.lua` — chartoggle
-* `lua/plugins/copilot.lua` — `<M-CR>` accept
+* `lua/plugins/trouble.lua` — `<Space>xx` diagnostics/symbols/TODO/quickfix panels
+* `lua/plugins/inc-rename.lua` — `<Space>lr` live rename
 * `lua/plugins/{grapple,grug-far,undotree,neoclip,img-clip}.lua` — tool keys, declared in an
   `AstroNvim/astrocore` `specs` block inside each file
 * `lua/plugins/extras.lua` — diffview keys, hlslens search keys

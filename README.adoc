@@ -19,21 +19,29 @@ toc::[]
 |blink.cmp v1.0
 |Insert + cmdline completion, snippet navigation. Owns `<Tab>`.
 
+|Java / Kotlin
+|intellij-lsp.nvim
+|JetBrains IntelliJ language server: indexing, completion, quick fixes, hierarchy, run/test/debug, git. Keys under `<Space>I`.
+
 |Pickers & UI
 |snacks.nvim
 |File/grep/pickers, dashboard, explorer, notifications, zen, dim, indent guides, terminal, scratch buffers, lazygit.
 
 |Jumping
 |flash.nvim
-|`s` jump, labelled `f`/`t`, treesitter selection. See xref:keybindings.adoc#_flash[Keybindings → Flash].
+|`<Space>j` jump, labelled `f`/`t`, treesitter selection. Native `s`/`S` are untouched. See xref:keybindings.adoc#_flash[Keybindings → Flash].
 
 |Text objects
 |mini.nvim (surround, ai, animate)
 |`gs` surround prefix, treesitter-backed `a`/`i` text objects, cursor/resize animation.
 
+|Editing extras
+|mini.nvim (hipatterns, splitjoin, move, align)
+|Colour/keyword highlighting, `gS` split/join, `<M-h/j/k/l>` line moves, `<Space>a` align.
+
 |Formatting
-|conform.nvim
-|stylua, goimports, ruff/black, `lsp_format = "fallback"`, format-on-save.
+|conform.nvim + Mason tools
+|stylua, prettier, ruff (installed by Mason), goimports, `lsp_format = "fallback"`, format-on-save.
 
 |Search & replace
 |grug-far.nvim
@@ -51,9 +59,13 @@ toc::[]
 |gitsigns, lazygit, diffview.nvim
 |Inline hunks, `<Space>gg` lazygit, `<Space>gD`/`gF`/`gH` diff & history views.
 
-|Completion extras
-|copilot.vim
-|Ghost text suggestions. Accept with `<M-CR>` — blink.cmp owns `<Tab>`.
+|Lists & diagnostics
+|trouble.nvim
+|Persistent panels for diagnostics, symbols, LSP references and quickfix (`<Space>xx`).
+
+|Rename
+|inc-rename.nvim
+|Live, in-buffer preview of an LSP rename on `<Space>lr`.
 |===
 
 The full plugin inventory with file locations is in xref:#_plugin_map[Plugin map] below.
@@ -66,8 +78,12 @@ The full plugin inventory with file locations is in xref:#_plugin_map[Plugin map
   parsers (see below)
 * **ripgrep** — snacks grep and grug-far
 * **yazi** — the `<Space>-` file manager
-* **Node.js** — copilot.vim
-* **PowerShell (pwsh)** — `init.lua` wires `:sh`, `:!` and toggleterm through pwsh with UTF-8
+* **Node.js** — markdown-preview.nvim
+* **PowerShell (pwsh)** - `init.lua` wires `:sh`, `:!` and toggleterm through pwsh with UTF-8
+* **Java / Kotlin (optional)** - `intellij-lsp.nvim` downloads the ~389 MB `intellij-server`
+  bundle on first start (needs ~2 GB free RAM while it runs and a JetBrains trial or Ultimate
+  licence for the server). `~/.jdks/jdk-21` is configured as the default analysis SDK. The first
+  start asks for region, EULA and telemetry consent; `:IntellijLspLicense` handles activation.
 
 == Layout
 
@@ -79,25 +95,28 @@ The full plugin inventory with file locations is in xref:#_plugin_map[Plugin map
 ├── lazy-lock.json            pinned plugin revisions
 ├── lua/
 │   ├── community.lua         astrocommunity imports (currently inactive)
-│   ├── polish.lua            custom filetypes (inactive template stub)
+│   ├── polish.lua            last-run Lua: scrolloff, custom filetypes
 │   └── plugins/              one file per concern, all lazy specs
 │       ├── astrocore.lua     core options/mappings (inactive stub)
 │       ├── blink_cmp.lua     completion + chartoggle `,` / `<C-;>`
 │       ├── colorschemes.lua  catppuccin (default) + tokyonight/rose-pine/kanagawa/everforest
-│       ├── copilot.lua       copilot.vim, <M-CR> accept
 │       ├── conform.lua       formatters per filetype
 │       ├── disabled.lua      alpha-nvim, nvim-ufo explicitly off
 │       ├── extras.lua        treesitter-context, illuminate, diffview, hlslens, lightbulb
-│       ├── flash.lua         jump engine
+│       ├── flash.lua         jump engine on `<Space>j` / `<Space>J`
 │       ├── grapple.lua       file tagging <Space>m
 │       ├── grug-far.lua      search/replace <Space>r
+│       ├── inc-rename.lua    live LSP rename preview on <Space>lr
+│       ├── intellij-lsp.lua  JetBrains IntelliJ LSP for Java/Kotlin, keys under <Space>I
 │       ├── markview.lua      in-buffer markdown rendering
-│       ├── mini.lua          surround / ai / animate
+│       ├── mason.lua         Mason-installed formatters (stylua/prettier/ruff)
+│       ├── mini.lua          surround / ai / animate / hipatterns / splitjoin / move / align
 │       ├── neoclip.lua       yank history, <Space>y
 │       ├── noice.lua         cmdline/messages/LSP UI
 │       ├── quicker.lua       quickfix improvements
 │       ├── snacks.lua        pickers, dashboard, explorer, toggles
 │       ├── treesitter-zig-cc.lua  zig compiler shim for :TSInstall
+│       ├── trouble.lua       diagnostics/symbols/quickfix panels
 │       ├── undotree.lua      <Space>U
 │       └── yazi.lua          file manager
 ├── scripts/zig-cl.c          cl.exe-compatible shim, built on first parser install
@@ -112,8 +131,8 @@ Leader is `Space`, local leader is `,`. Press `Space` and wait for the which-key
 browse everything live.
 
 The complete, curated reference lives in **xref:docs/keybindings.adoc[docs/keybindings.adoc]** —
-including the flash `s`/`S`/`gS` scheme, the blink chartoggle, all picker menus, LSP, DAP,
-text objects and UI toggles.
+including native `s`/`S`, flash on `<Space>j`/`<Space>J`, the blink chartoggle, all picker menus,
+LSP, DAP, text objects and UI toggles.
 
 == Plugin map
 
@@ -136,11 +155,11 @@ Everything below is configured in this repo; "file" is under `lua/plugins/`.
 |`snacks.lua`
 
 |flash.nvim
-|Multi-cursor jump, labelled char motion, treesitter select
+|Label-based jump, labelled char motion, treesitter select
 |`flash.lua`
 
 |mini.nvim
-|surround (`gsa/gsr/gsd/gsf/gsh`), ai text objects, animations
+|surround (`gsa/gsr/gsd/gsf/gsh`), ai text objects, animations, hipatterns, splitjoin (`gS`), move, align
 |`mini.lua`
 
 |noice.nvim
@@ -151,9 +170,9 @@ Everything below is configured in this repo; "file" is under `lua/plugins/`.
 |Formatting (`<Leader>lf`), format on save
 |`conform.lua`
 
-|copilot.vim
-|AI completion; `<M-CR>` accepts, `<Tab>` left to blink
-|`copilot.lua`
+|mason-tool-installer.nvim
+|Installs stylua / prettier / ruff for conform
+|`mason.lua`
 
 |grapple.nvim
 |Tag & jump between working files (`<Space>ma`, `<Space>1`-`4`)
@@ -162,6 +181,18 @@ Everything below is configured in this repo; "file" is under `lua/plugins/`.
 |grug-far.nvim
 |Project-wide find & replace (`<Space>rr`)
 |`grug-far.lua`
+
+|trouble.nvim
+|Diagnostics, symbols, LSP references and quickfix panels (`<Space>xx` …)
+|`trouble.lua`
+
+|inc-rename.nvim
+|Live in-buffer LSP rename preview (`<Space>lr`)
+|`inc-rename.lua`
+
+|intellij-lsp.nvim
+|JetBrains IntelliJ LSP for Java/Kotlin: completion, quick fixes, hierarchy, run/test/debug, git (`<Space>I...`)
+|`intellij-lsp.lua`
 
 |yazi.nvim
 |yazi file manager integration (`<Space>-`)
