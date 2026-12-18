@@ -1,7 +1,7 @@
 = Keybindings
 
 Complete keybinding reference for this configuration, generated from the live mapping table
-(`nvim_get_keymap`) and curated by section. Last verified 2026-12-18.
+(`nvim_get_keymap`) and curated by section. Last verified 2026-11-29.
 
 toc::[]
 
@@ -504,109 +504,6 @@ Neovim 0.12 binds its own `gra` (code action), `grn` (rename), `grr`/`gri`/`grt`
 `gr` is bound to the references picker with `nowait`, those longer defaults are shadowed — use
 `<Leader>la`, `<Leader>lr`, `gI`, `gy` instead. They still exist if `gr` is ever unbound.
 ====
-
-== IntelliJ LSP (Java / Kotlin)
-
-`intellij-lsp.nvim` loads at startup and attaches to Java/Kotlin buffers in Maven, Gradle, Bazel
-or JPS projects. Its plugin-specific maps are namespaced under `<Space>I` (so they do not clash
-with grug-far `<Space>rr`, save `<Space>w`, close `<Space>c`, buffers `<Space>b`, toggleterm
-`<Space>tu` or AstroNvim's `<Space>d` DAP maps). Completion is provided by blink.cmp's `lsp`
-source; `grr` opens the live-preview reference list in those buffers. The first start asks for
-region, EULA and telemetry; use `:IntellijLspLicense` to activate the trial or a JetBrains account.
-
-[cols="3,2,4"]
-|===
-|Keys |Mode |Action
-
-|`grr`
-|n
-|References with live preview (buffer-local in Java/Kotlin; `gr` stays the snacks picker)
-
-|`gra`
-|n, x
-|IntelliJ intentions and quick fixes (variants / live templates handled in place)
-
-|`<CR>`
-|i
-|blink.cmp accepts the selected completion
-
-|`(` / `,`
-|i
-|Parameter popup for the call being typed
-
-|`<Space>Irr`
-|n
-|Run the `main` at the cursor
-
-|`<Space>Irl`
-|n
-|Run the code lens on the current line (Run / Debug / Run Test / Debug Test)
-
-|`<Space>Ird`
-|n
-|Debug the `main` at the cursor
-
-|`<Space>Irt` / `<Space>IrT`
-|n
-|Run the test at the cursor (method, else class) / rerun last test
-
-|`<Space>Idt`
-|n
-|Debug the test at the cursor
-
-|`<Space>Ib` / `<Space>IB`
-|n
-|Toggle breakpoint / conditional breakpoint on this line
-
-|`<Space>Idc` / `<Space>Idq`
-|n
-|Continue / stop the debug session
-
-|`<Space>Idn` / `<Space>Idi` / `<Space>Ido`
-|n
-|Step over / into / out
-
-|`<Space>Ide` / `<Space>Idw` / `<Space>Idv`
-|n
-|Evaluate expression at cursor / watch expression / open debug panel (frames, locals, watches)
-
-|`<Space>Its` / `<Space>Itu`
-|n
-|Type hierarchy: subtypes / supertypes of the class at the cursor
-
-|`<Space>Ici` / `<Space>Ico`
-|n
-|Call hierarchy: incoming / outgoing calls of the method at the cursor
-
-|`<Space>Iws`
-|n
-|Search workspace symbols (classes, methods, fields)
-|===
-
-Commands available in any buffer once the plugin is loaded:
-
-[cols="2,4"]
-|===
-|Command |Action
-
-|`:IntellijLspFormat` (also visual range)
-|Format buffer/range with IntelliJ's formatter
-
-|`:IntellijLspRename {path}`
-|Rename/move the current file, updating references first
-
-|`:IntellijLspOutput` (`:IntellijLspLog`)
-|Output panel: import log, program and test results
-
-|`:IntellijLspRestart` / `:IntellijLspClearCache`
-|Restart the server / delete the index and restart
-
-|`:IntellijLspLicense` / `:IntellijLspReload`
-|Licensing flow / re-apply configuration on the running server
-
-|`:IntellijGitStatus` / `:IntellijGitDiff` / `:IntellijGitLog` / `:IntellijGitBranches`
-|IntelliJ-style git status, diff, log and branch views (drive the `git` CLI)
-|===
 
 == Text objects and surround (mini.nvim)
 

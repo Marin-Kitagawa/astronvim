@@ -19,10 +19,6 @@ toc::[]
 |blink.cmp v1.0
 |Insert + cmdline completion, snippet navigation. Owns `<Tab>`.
 
-|Java / Kotlin
-|intellij-lsp.nvim
-|JetBrains IntelliJ language server: indexing, completion, quick fixes, hierarchy, run/test/debug, git. Keys under `<Space>I`.
-
 |Pickers & UI
 |snacks.nvim
 |File/grep/pickers, dashboard, explorer, notifications, zen, dim, indent guides, terminal, scratch buffers, lazygit.
@@ -80,10 +76,6 @@ The full plugin inventory with file locations is in xref:#_plugin_map[Plugin map
 * **yazi** — the `<Space>-` file manager
 * **Node.js** — markdown-preview.nvim
 * **PowerShell (pwsh)** - `init.lua` wires `:sh`, `:!` and toggleterm through pwsh with UTF-8
-* **Java / Kotlin (optional)** - `intellij-lsp.nvim` downloads the ~389 MB `intellij-server`
-  bundle on first start (needs ~2 GB free RAM while it runs and a JetBrains trial or Ultimate
-  licence for the server). `~/.jdks/jdk-21` is configured as the default analysis SDK. The first
-  start asks for region, EULA and telemetry consent; `:IntellijLspLicense` handles activation.
 
 == Layout
 
@@ -107,7 +99,6 @@ The full plugin inventory with file locations is in xref:#_plugin_map[Plugin map
 │       ├── grapple.lua       file tagging <Space>m
 │       ├── grug-far.lua      search/replace <Space>r
 │       ├── inc-rename.lua    live LSP rename preview on <Space>lr
-│       ├── intellij-lsp.lua  JetBrains IntelliJ LSP for Java/Kotlin, keys under <Space>I
 │       ├── markview.lua      in-buffer markdown rendering
 │       ├── mason.lua         Mason-installed formatters (stylua/prettier/ruff)
 │       ├── mini.lua          surround / ai / animate / hipatterns / splitjoin / move / align
@@ -189,10 +180,6 @@ Everything below is configured in this repo; "file" is under `lua/plugins/`.
 |inc-rename.nvim
 |Live in-buffer LSP rename preview (`<Space>lr`)
 |`inc-rename.lua`
-
-|intellij-lsp.nvim
-|JetBrains IntelliJ LSP for Java/Kotlin: completion, quick fixes, hierarchy, run/test/debug, git (`<Space>I...`)
-|`intellij-lsp.lua`
 
 |yazi.nvim
 |yazi file manager integration (`<Space>-`)
