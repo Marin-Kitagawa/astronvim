@@ -27,7 +27,15 @@ return {
   "saghen/blink.cmp",
   event = { "InsertEnter", "CmdlineEnter" },
   version = "v1.0.*",
-  build = "cargo build --release",
+  -- blink.cmp ships prebuilt fuzzy binaries (downloaded automatically from the
+  -- matching git tag). Only compile locally when a rustup-managed toolchain is
+  -- available -- the crate requires Rust nightly, but NixOS provides stable
+  -- rustc without rustup, so the cargo build there just fails.
+  build = function(plugin)
+    if vim.fn.executable "rustup" == 1 and vim.fn.executable "cargo" == 1 then
+      vim.system({ "cargo", "build", "--release" }, { cwd = plugin.dir }):wait()
+    end
+  end,
   keys = {
 	  -- chartoggle
 	  {
