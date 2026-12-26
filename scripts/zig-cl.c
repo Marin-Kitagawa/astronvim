@@ -23,13 +23,19 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
 #include <process.h>
+#else
+#include <errno.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 static int eq(const char *a, const char *b) { return strcmp(a, b) == 0; }
 static int pre(const char *s, const char *p) { return strncmp(s, p, strlen(p)) == 0; }
 
-/* \?\C:\x -> C:\x ; clang cannot open the extended-length form */
-static char *unprefix(char *p) { return pre(p, "\\?\\") ? p + 4 : p; }
+/* \\?\C:\x -> C:\x ; clang cannot open the extended-length form */
+static char *unprefix(char *p) { return pre(p, "\\\\?\\") ? p + 4 : p; }
 
 int main(int argc, char **argv) {
     const char *zig = getenv("ZIG_EXE");
@@ -107,5 +113,24 @@ int main(int argc, char **argv) {
         fprintf(stderr, "\n");
     }
 
+#ifdef _WIN32
     return (int)_spawnvp(_P_WAIT, out[0], (const char *const *)out);
+#else
+    pid_t pid = fork();
+    if (pid < 0) {
+        perror("fork");
+        return 1;
+    }
+    if (pid == 0) {
+        execvp(out[0], out);
+        perror(out[0]);
+        _exit(127);
+    }
+    int status = 0;
+    while (waitpid(pid, &status, 0) < 0) {
+        if (errno != EINTR) return 1;
+    }
+    if (WIFEXITED(status)) return WEXITSTATUS(status);
+    return 1;
+#endif
 }

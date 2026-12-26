@@ -13,6 +13,7 @@ return {
         "stylua", -- Lua
         "prettier", -- JS/TS/JSON/YAML/Markdown/HTML/CSS
         "ruff", -- Python (format + import sorting + lint)
+        "tree-sitter-cli", -- needed by nvim-treesitter main to build parsers
       })
     end,
   },

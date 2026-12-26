@@ -76,13 +76,17 @@ require("astrotheme").setup({
   },
 })
 
--- ── Shell (PowerShell on Windows) ─────────────────────────────────────────
-vim.o.shell        = "pwsh"
-vim.o.shellcmdflag = "-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command [Console]::InputEncoding=[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;"
-vim.o.shellredir   = "2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode"
-vim.o.shellpipe    = "2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode"
-vim.o.shellquote   = ""
-vim.o.shellxquote  = ""
+-- ── Shell (PowerShell on Windows, native shell elsewhere) ─────────────────
+-- Keep the PowerShell integration on Windows, but leave Neovim's default
+-- POSIX shell alone on Linux/NixOS where pwsh flags and cmdlets do not apply.
+if vim.fn.has "win32" == 1 then
+  vim.o.shell        = "pwsh"
+  vim.o.shellcmdflag = "-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command [Console]::InputEncoding=[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;"
+  vim.o.shellredir   = "2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode"
+  vim.o.shellpipe    = "2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode"
+  vim.o.shellquote   = ""
+  vim.o.shellxquote  = ""
+end
 
 -- ── UFO folding (disabled — kept for reference) ───────────────────────────
 -- vim.o.foldcolumn     = '1'

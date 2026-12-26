@@ -1,13 +1,27 @@
 ---@module "lazy"
 ---@module "yazi"
 
--- Two Windows-specific fixes over yazi.nvim's build_plugin helper:
+-- Platform-aware fixes over yazi.nvim's build_plugin helper:
 -- 1. yazi 26 on Windows reads its config from %APPDATA%\yazi\config, NOT
---    ~/.config/yazi (the helper's default).
+--    ~/.config/yazi. On Linux/NixOS it follows the XDG config directory
+--    ($XDG_CONFIG_HOME/yazi or ~/.config/yazi).
 -- 2. The helper installs via fs_symlink, which fails with EPERM without
---    Developer Mode. Plain recursive copies work everywhere.
-local yazi_config_dir = vim.env.YAZI_CONFIG_HOME
-  or vim.fs.joinpath(vim.env.APPDATA or vim.fn.expand "~", "yazi", "config")
+--    Windows Developer Mode. Plain recursive copies work everywhere.
+local function yazi_config_dir()
+  if vim.env.YAZI_CONFIG_HOME and vim.env.YAZI_CONFIG_HOME ~= "" then
+    return vim.env.YAZI_CONFIG_HOME
+  end
+  if vim.fn.has "win32" == 1 then
+    return vim.fs.joinpath(vim.env.APPDATA or vim.fn.expand "~", "yazi", "config")
+  end
+  local config_home = vim.env.XDG_CONFIG_HOME
+  if not config_home or config_home == "" then
+    config_home = vim.fs.joinpath(vim.env.HOME or vim.fn.expand "~", ".config")
+  end
+  return vim.fs.joinpath(config_home, "yazi")
+end
+
+local yazi_plugin_dir = yazi_config_dir()
 local function copy_tree(src, dst)
   vim.fn.mkdir(dst, "p")
   for name, ftype in vim.fs.dir(src) do
@@ -24,7 +38,7 @@ local function copy_tree(src, dst)
   end
 end
 local function install_yazi_plugin(src, name)
-  local to = vim.fs.joinpath(yazi_config_dir, "plugins", name)
+  local to = vim.fs.joinpath(yazi_plugin_dir, "plugins", name)
   vim.fn.delete(to, "rf")
   copy_tree(src, to)
 end

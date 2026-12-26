@@ -38,19 +38,23 @@ The single most important consequence:
 
 ## Environment
 
+The config runs on both Windows and NixOS/Linux. `init.lua` only applies the PowerShell
+shell settings on Windows, `yazi.lua` uses `%APPDATA%\yazi\config` on Windows and the XDG
+config dir on Linux/NixOS, and `treesitter-zig-cc.lua` falls back to zig when no system
+compiler is available.
+
 | Component | Value |
 | --- | --- |
-| Neovim | 0.12.2, tree-sitter runtime ABI 15 |
-| Neovim install | `C:\Users\Ahri\Software\Neovim` |
-| Config | `%LOCALAPPDATA%\nvim` (this repo) |
-| Plugin clones | `%LOCALAPPDATA%\nvim-data\lazy` |
-| Parsers + queries | `%LOCALAPPDATA%\nvim-data\site\{parser,queries}` |
+| Neovim | 0.12+ (0.12.2 on Windows, 0.13.x on NixOS), tree-sitter runtime ABI 15+ |
+| Neovim install | `C:\Users\Ahri\Software\Neovim` on Windows; system/Home Manager on NixOS |
+| Config | `%LOCALAPPDATA%\nvim` on Windows; Home Manager-managed on NixOS (this repo) |
+| Plugin clones | `%LOCALAPPDATA%\nvim-data\lazy` (Windows), `~/.local/share/nvim/lazy` (NixOS) |
 | AstroNvim | v6, tracked as `version = "^6"` in `lua/lazy_setup.lua` |
 | nvim-treesitter | `main` branch, pinned by AstroNvim's `lazy_snapshot.lua` |
 | aerial.nvim | `^3` (pinned by AstroNvim) |
-| tree-sitter CLI | 0.26.12, installed via Mason |
-| zig | 0.16.0-dev, `C:\Users\Ahri\Software\Ziglang\zig.exe` |
-| C compiler | no MSVC/gcc/clang. zig plus the `scripts/zig-cl.c` shim stand in — see below |
+| tree-sitter CLI | installed via Mason (`mason-tool-installer`) |
+| zig | on `PATH`, or `C:\Users\Ahri\Software\Ziglang\zig.exe` on Windows |
+| C compiler | `cc`/`gcc`/`clang` when available; otherwise zig plus `scripts/zig-cl.c` — see below |
 
 `lua/lazy_setup.lua` sets `pin_plugins = nil`, which means "pin plugins because a
 `version` is being tracked". So plugin versions come from AstroNvim's

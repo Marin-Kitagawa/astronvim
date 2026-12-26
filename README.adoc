@@ -1,8 +1,8 @@
 = Neovim Configuration
 
-An AstroNvim v6 based configuration for Windows, tuned for this machine: snacks.nvim as the
+An AstroNvim v6 based configuration for Windows and NixOS/Linux: snacks.nvim as the
 picker/UI backbone, blink.cmp for completion, flash.nvim for jumping, and treesitter parsers
-compiled with zig because there is no MSVC here.
+compiled with zig when the system has no usable C compiler (Windows here has no MSVC).
 
 toc::[]
 
@@ -47,9 +47,10 @@ toc::[]
 |yazi.nvim + snacks explorer
 |`<Space>-` opens yazi at the current file; `<Space>e` is the snacks explorer. Inside yazi,
 `F` = flash-style jump to an entry by first character (official `jump-to-char.yazi`, bound in
-`%APPDATA%\yazi\config\keymap.toml`). The yazi plugins (`git.yazi`, `jump-to-char.yazi`,
-`ouch.yazi`) are built by `yazi.lua` into the real config dir — `yazi.nvim`'s default
-`~/.config/yazi` is not read on Windows, and its symlink install needs Developer Mode.
+`%APPDATA%\yazi\config\keymap.toml` on Windows). The yazi plugins (`git.yazi`,
+`jump-to-char.yazi`, `ouch.yazi`) are built by `yazi.lua` into the platform config dir —
+`%APPDATA%\yazi\config` on Windows, `$XDG_CONFIG_HOME/yazi` or `~/.config/yazi` on
+NixOS/Linux — using plain recursive copies instead of symlinks.
 
 |Git
 |gitsigns, lazygit, diffview.nvim
@@ -68,21 +69,24 @@ The full plugin inventory with file locations is in xref:#_plugin_map[Plugin map
 
 == Requirements
 
-* **Windows** (developed and used on Windows 11; paths assume `%LOCALAPPDATA%`)
-* **Neovim 0.12+** — installed at `C:\Users\Ahri\Software\Neovim` on this machine
-* **zig** on `PATH` or at `C:\Users\Ahri\Software\Ziglang\zig.exe` — used to compile treesitter
-  parsers (see below)
+* **Windows 11 or NixOS/Linux** (Windows paths assume `%LOCALAPPDATA%`)
+* **Neovim 0.12+** — installed at `C:\Users\Ahri\Software\Neovim` on Windows; from the system
+  or Home Manager on NixOS
+* **zig** on `PATH` or at `C:\Users\Ahri\Software\Ziglang\zig.exe` — fallback compiler for
+  treesitter parsers (see below)
 * **ripgrep** — snacks grep and grug-far
-* **yazi** — the `<Space>-` file manager
+* **yazi** — the `<Space>-` file manager (config in `%APPDATA%\yazi\config` on Windows,
+  `~/.config/yazi` on NixOS/Linux)
 * **Node.js** — markdown-preview.nvim
-* **PowerShell (pwsh)** - `init.lua` wires `:sh`, `:!` and toggleterm through pwsh with UTF-8
+* **PowerShell (pwsh)** — Windows only; `init.lua` wires `:sh`, `:!` and toggleterm through
+  pwsh with UTF-8 on Windows and leaves the default shell untouched on NixOS/Linux
 
 == Layout
 
 [source]
 ----
 ~/%LOCALAPPDATA%/nvim/
-├── init.lua                  bootstrap + astrotheme + pwsh shell wiring
+├── init.lua                  bootstrap + astrotheme + Windows pwsh shell wiring
 ├── lazy_setup.lua            lazy.nvim setup, imports, plugin pinning
 ├── lazy-lock.json            pinned plugin revisions
 ├── lua/
@@ -100,13 +104,13 @@ The full plugin inventory with file locations is in xref:#_plugin_map[Plugin map
 │       ├── grug-far.lua      search/replace <Space>r
 │       ├── inc-rename.lua    live LSP rename preview on <Space>lr
 │       ├── markview.lua      in-buffer markdown rendering
-│       ├── mason.lua         Mason-installed formatters (stylua/prettier/ruff)
+│       ├── mason.lua         Mason-installed formatters (stylua/prettier/ruff) + tree-sitter CLI
 │       ├── mini.lua          surround / ai / animate / hipatterns / splitjoin / move / align
 │       ├── neoclip.lua       yank history, <Space>y
 │       ├── noice.lua         cmdline/messages/LSP UI
 │       ├── quicker.lua       quickfix improvements
 │       ├── snacks.lua        pickers, dashboard, explorer, toggles
-│       ├── treesitter-zig-cc.lua  zig compiler shim for :TSInstall
+│       ├── treesitter-zig-cc.lua  zig compiler shim fallback for :TSInstall
 │       ├── trouble.lua       diagnostics/symbols/quickfix panels
 │       ├── undotree.lua      <Space>U
 │       └── yazi.lua          file manager
@@ -252,10 +256,13 @@ Everything below is configured in this repo; "file" is under `lua/plugins/`.
 
 == Treesitter parsers without MSVC
 
-This machine has no usable MSVC (Build Tools exist but the Windows SDK component is missing),
-and nvim-treesitter `main` compiles parsers on demand expecting `cl.exe`. `treesitter-zig-cc.lua`
-builds a tiny shim (`scripts/zig-cl.c`) into `%LOCALAPPDATA%\nvim-data\bin\zig-cl.exe` on first
-use and points `CC` at it. Result: `:TSInstall` and `:TSUpdate` work normally.
+The Windows machine has no usable MSVC (Build Tools exist but the Windows SDK component is
+missing), and nvim-treesitter `main` compiles parsers on demand expecting `cl.exe`. On NixOS
+there is usually no C compiler in the default environment either. `treesitter-zig-cc.lua`
+builds a tiny shim (`scripts/zig-cl.c`) into `stdpath("data")/bin` on first use and points
+`CC` at it. On Windows it is always used; on NixOS/Linux it is used only when no system
+`cc`/`gcc`/`clang` is available. `tree-sitter-cli` is installed through Mason, so `:TSInstall`
+and `:TSUpdate` work normally on both platforms.
 
 [IMPORTANT]
 ====
@@ -274,12 +281,17 @@ xref:docs/maintenance.md[docs/maintenance.md].
 
 [source,shell]
 ----
+# Windows (PowerShell)
 git clone https://github.com/Marin-Kitagawa/astronvim.git "$env:LOCALAPPDATA\nvim"
+
+# NixOS/Linux
+git clone https://github.com/Marin-Kitagawa/astronvim.git ~/.config/nvim
 ----
 
 Start `nvim`; lazy.nvim bootstraps itself, installs plugins from `lazy-lock.json`, and the
-treesitter shim compiles parsers on first open of a new filetype. Prerequisites from
-xref:#_requirements[Requirements] must be on `PATH` (or in `~\Software` for zig).
+treesitter shim compiles parsers on first open of a new filetype when needed. Prerequisites
+from xref:#_requirements[Requirements] must be on `PATH` (or in `~\Software` for zig on
+Windows).
 
 == Verification
 
